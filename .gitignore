@@ -1,0 +1,30 @@
+# Secretos y credenciales (nunca al repo)
+.env
+.env.*
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+service-account*.json
+
+# Firebase / emuladores
+.firebase/
+*.log
+firestore-debug.log
+firebase-debug.log
+ui-debug.log
+
+# Dependencias de herramientas
+node_modules/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/
+
+# Material local de trabajo
+/_herramientas/
+/public/semilla/
+/PLAN.md
+/MANTENIMIENTO.md
+/firebase.emuladores.json

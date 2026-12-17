@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "skinlab-e2a08"
+  },
+  "targets": {
+    "skinlab-e2a08": {
+      "hosting": {
+        "web": [
+          "skinlab-bykb"
+        ]
+      }
+    }
+  }
+}

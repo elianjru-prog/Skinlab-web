@@ -1,0 +1,16 @@
+{
+  "name": "Skinlab by KB",
+  "short_name": "Skinlab",
+  "description": "Catálogo de skincare y tratamientos estéticos de Skinlab by KB.",
+  "lang": "es-DO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FDF6EF",
+  "theme_color": "#FDF6EF",
+  "icons": [
+    { "src": "/img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icono-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

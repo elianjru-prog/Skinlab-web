@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es-DO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel · Skinlab</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FDF6EF">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/gestion-kb.webmanifest">
+<link rel="preload" href="/fonts/josefin-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/css/estilos.css">
+<link rel="stylesheet" href="/css/panel.css">
+<script type="module" src="/js/panel/app.js"></script>
+</head>
+<body class="panel">
+
+<!-- ===== Entrada ===== -->
+<main class="login cuadrille" id="vista-login">
+  <div class="login__caja">
+    <img class="login__logo" src="/img/mono-96.webp" alt="" width="64" height="64">
+    <p class="sobretitulo">S K I N L A B</p>
+    <h1 class="login__titulo">Panel de <span class="acento">administración</span></h1>
+    <p class="texto-sec">Solo para las administradoras autorizadas.</p>
+    <button class="btn btn--claro btn--ancho btn-google" id="entrar" type="button">
+      <svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#google"/></svg>
+      <span class="btn-google__texto">Continuar con Google</span>
+    </button>
+    <p class="login__msg" id="login-msg" role="alert"></p>
+    <a class="btn btn--fantasma" href="/">Volver a la web</a>
+  </div>
+</main>
+
+<!-- ===== Panel ===== -->
+<div class="p-app" id="vista-app" hidden>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <aside class="p-lado">
+    <a class="p-marca" href="#/inicio"><img src="/img/mono-96.webp" alt="" width="32" height="32"><span>S K I N L A B<small>Panel</small></span></a>
+    <nav class="p-nav" aria-label="Secciones del panel">
+      <a class="p-nav__enlace" href="#/inicio"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#inicio"/></svg><span>Inicio</span></a>
+      <a class="p-nav__enlace" href="#/productos"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#bolsa"/></svg><span>Productos</span></a>
+      <a class="p-nav__enlace" href="#/servicios"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#chispa"/></svg><span>Servicios</span></a>
+    </nav>
+    <div class="p-usuario">
+      <span class="p-usuario__correo" id="usuario"></span>
+      <button class="btn btn--fantasma btn--chico" id="salir" type="button"><svg class="ico ico--s" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#salir"/></svg>Salir</button>
+    </div>
+  </aside>
+  <main class="p-main" id="contenido" tabindex="-1"></main>
+</div>
+
+<div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+</body>
+</html>

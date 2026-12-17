@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es-DO" class="sin-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacidad y cookies · Skinlab by KB</title>
+<meta name="description" content="Política de privacidad y de cookies de Skinlab by KB, conforme a la Ley 172-13 de la República Dominicana.">
+<link rel="canonical" href="https://skinlab-bykb.web.app/privacidad">
+<meta name="theme-color" content="#FDF6EF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Skinlab by KB">
+<meta property="og:locale" content="es_DO">
+<meta property="og:title" content="Privacidad y cookies · Skinlab by KB">
+<meta property="og:description" content="Política de privacidad y de cookies de Skinlab by KB, conforme a la Ley 172-13 de la República Dominicana.">
+<meta property="og:image" content="https://skinlab-bykb.web.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/josefin-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="stylesheet" href="/css/estilos.css">
+<script type="module" src="/js/basica.js"></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cab" id="cab">
+  <div class="contenedor cab__fila">
+    <a class="cab__marca" href="/" aria-label="Skinlab, ir al inicio"><img src="/img/mono-96.webp" alt="" width="30" height="30">S K I N L A B</a>
+    <nav class="cab__nav" aria-label="Principal"><ul role="list"><li><a class="cab__enlace" href="/">Inicio</a></li><li><a class="cab__enlace" href="/productos">Productos</a></li><li><a class="cab__enlace" href="/servicios">Servicios</a></li><li><a class="cab__enlace" href="/formas-de-pago">Formas de pago</a></li></ul></nav>
+    <div class="cab__acciones">
+      <a class="btn-ico" href="/productos?buscar=1" aria-label="Buscar productos"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#buscar"/></svg></a>
+      <button class="btn-ico cab__menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu" data-abrir-hoja="menu"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="hoja" id="menu" data-abierta="false" inert>
+  <div class="hoja__fondo" data-cerrar-hoja></div>
+  <div class="hoja__panel" role="dialog" aria-modal="true" aria-labelledby="menu-titulo">
+    <div class="hoja__cab">
+      <span class="hoja__titulo" id="menu-titulo">Menú</span>
+      <button class="btn-ico" type="button" data-cerrar-hoja aria-label="Cerrar menú"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#cerrar"/></svg></button>
+    </div>
+    <div class="menu-vistas" data-en="raiz">
+      <div class="menu-vista" data-vista="raiz">
+        <ul class="menu-lista" role="list">
+          <li><a class="menu-item" href="/">Inicio</a></li>
+          <li><button class="menu-item" type="button" data-menu-sub>Productos <svg class="ico ico--s" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#der"/></svg></button></li>
+          <li><a class="menu-item" href="/servicios">Servicios</a></li>
+          <li><a class="menu-item" href="/formas-de-pago">Formas de pago</a></li>
+        </ul>
+        <div class="menu-redes">
+          <a class="btn-ico" data-contacto="instagram" href="https://instagram.com/skinlab.bykb" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#instagram"/></svg></a>
+          <a class="btn-ico" data-contacto="whatsapp" href="https://wa.me/18097376762" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#whatsapp"/></svg></a>
+          <a class="btn-ico" data-contacto="email" href="mailto:kaitlynbatlle73@gmail.com" aria-label="Correo"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#correo"/></svg></a>
+        </div>
+      </div>
+      <div class="menu-vista" data-vista="sub">
+        <button class="menu-volver" type="button" data-menu-volver><svg class="ico ico--s" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#izq"/></svg> Productos</button>
+        <ul class="menu-lista" role="list" id="menu-filtros">
+          <li><a class="menu-item" href="/productos">Todos</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<main id="contenido">
+  <div class="contenedor">
+    <header class="titular">
+      <p class="sobretitulo">Legal</p>
+      <h1 class="titular__h1">Privacidad <span class="acento">y cookies</span></h1>
+      <p class="titular__texto">Última actualización: 5 de diciembre de 2026.</p>
+    </header>
+    <article class="prosa">
+      <p>Esta política explica qué datos se recogen cuando visitas la web de <strong>Skinlab by KB</strong>, para qué se usan y qué derechos tienes, conforme a la Ley 172-13 sobre Protección de Datos de Carácter Personal de la República Dominicana.</p>
+
+      <h2>Quién es responsable</h2>
+      <p>Skinlab by KB, a cargo de Kaitlyn Batlle Collado. Contacto: <a data-contacto="email" href="mailto:kaitlynbatlle73@gmail.com">kaitlynbatlle73@gmail.com</a> o WhatsApp <a data-contacto="whatsapp" href="https://wa.me/18097376762">+1 (809) 737-6762</a>.</p>
+
+      <h2>Qué datos se recogen</h2>
+      <ul>
+        <li><strong>Esta web no tiene formularios, cuentas ni carrito.</strong> No te pedimos nombre, correo ni teléfono aquí.</li>
+        <li>Si nos escribes por WhatsApp, esa conversación ocurre en WhatsApp y se rige por la política de privacidad de WhatsApp (Meta). Solo usamos tus datos para responderte y coordinar tu compra o cita.</li>
+        <li><strong>Estadísticas (solo si las aceptas):</strong> con Google Analytics sabemos qué páginas y productos se ven, desde qué tipo de dispositivo y de qué país o ciudad aproximada. No sabemos quién eres. No se usa para publicidad.</li>
+        <li><strong>Seguridad:</strong> la web usa servicios de Google (Firebase y reCAPTCHA) para protegerse de abusos. Pueden procesar datos técnicos como tu dirección IP y el tipo de navegador.</li>
+      </ul>
+
+      <h2>Cookies y almacenamiento</h2>
+      <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Nombre</th><th>Para qué</th><th>Tipo</th><th>Duración</th></tr></thead>
+        <tbody>
+          <tr><td>skinlab-cookies</td><td>Recordar si aceptaste o rechazaste las estadísticas</td><td>Necesaria (almacenamiento local)</td><td>6 meses</td></tr>
+          <tr><td>skinlab-vitrina</td><td>Guardar el catálogo unos minutos para que cargue más rápido</td><td>Necesaria (almacenamiento local)</td><td>5 minutos</td></tr>
+          <tr><td>_GRECAPTCHA</td><td>Protección contra robots (Google reCAPTCHA)</td><td>Necesaria</td><td>6 meses</td></tr>
+          <tr><td>_ga, _ga_*</td><td>Estadísticas de visitas (Google Analytics)</td><td>Estadística: <strong>solo si aceptas</strong></td><td>2 meses</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Puedes cambiar tu elección cuando quieras desde <button class="enlace" type="button" data-config-cookies>Configurar cookies</button> (también está al pie de cada página). Si retiras el permiso, borramos las cookies de estadísticas.</p>
+
+      <h2>Quién más procesa los datos</h2>
+      <p>Google (Firebase, Google Analytics y reCAPTCHA) aloja la web y procesa los datos técnicos y las estadísticas por cuenta nuestra. Sus servidores pueden estar fuera de la República Dominicana. Las fotos del catálogo se sirven desde imgbb. No vendemos ni compartimos datos con nadie más.</p>
+
+      <h2>Cuánto tiempo se guardan</h2>
+      <p>Las estadísticas se borran automáticamente a los 2 meses. Las conversaciones de WhatsApp se conservan mientras sean necesarias para atenderte.</p>
+
+      <h2>Tus derechos</h2>
+      <p>Según la Ley 172-13 puedes pedir <strong>acceso</strong>, <strong>rectificación</strong>, <strong>cancelación</strong> u <strong>oposición</strong> al uso de tus datos. Escríbenos a <a data-contacto="email" href="mailto:kaitlynbatlle73@gmail.com">kaitlynbatlle73@gmail.com</a> y te respondemos en un máximo de 10 días hábiles.</p>
+
+      <h2>Cambios</h2>
+      <p>Si esta política cambia, actualizaremos la fecha de arriba. Los cambios importantes se avisarán en la web.</p>
+    </article>
+  </div>
+</main>
+<footer class="pie">
+  <div class="cuadrille franja--fina"></div>
+  <div class="contenedor pie__cuerpo">
+    <div>
+      <p class="pie__marca">S K I N L A B</p>
+      <p class="acento texto-sec">skinlab by kb</p>
+      <p class="pie__eslogan" data-eslogan>Cuidamos tu piel y realzamos tu belleza a través de tratamientos estéticos, procedimientos faciales y asesoría personalizada en skincare.</p>
+    </div>
+    <div>
+      <p class="pie__titulo">Contacto</p>
+      <ul class="pie__lista" role="list">
+        <li><a data-contacto="whatsapp" href="https://wa.me/18097376762" target="_blank" rel="noopener"><svg class="ico ico--s" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#whatsapp"/></svg> +1 (809) 737-6762</a></li>
+        <li><a data-contacto="instagram" href="https://instagram.com/skinlab.bykb" target="_blank" rel="noopener"><svg class="ico ico--s" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#instagram"/></svg> @skinlab.bykb</a></li>
+        <li><a data-contacto="email" href="mailto:kaitlynbatlle73@gmail.com"><svg class="ico ico--s" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#correo"/></svg> kaitlynbatlle73@gmail.com</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="pie__titulo">Información</p>
+      <ul class="pie__lista" role="list">
+        <li><a href="/productos">Productos</a></li>
+        <li><a href="/servicios">Servicios</a></li>
+        <li><a href="/formas-de-pago">Formas de pago</a></li>
+        <li><a href="/privacidad">Privacidad y cookies</a></li>
+        <li><button type="button" data-config-cookies>Configurar cookies</button></li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie__legal"><span>© <span data-anio>2026</span> Skinlab by KB</span><span>Hecho con cariño en República Dominicana</span></div>
+</footer>
+<a class="wa" id="wa" href="https://wa.me/18097376762" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg class="ico" aria-hidden="true" focusable="false"><use href="/img/iconos.svg#whatsapp"/></svg><span class="wa__texto" aria-hidden="true"></span></a>
+<div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+</body>
+</html>

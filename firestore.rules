@@ -1,0 +1,302 @@
+rules_version = '2';
+
+// =====================================================================
+// SKINLAB — Reglas de Firestore
+// ---------------------------------------------------------------------
+// Copia oficial. Para publicarlas: Consola de Firebase → Firestore →
+// Reglas → pegar todo este archivo → Publicar.
+// Si alguna vez se cambian en la consola, actualizar también este archivo.
+//
+// Resumen:
+//  · El público SOLO puede leer vitrina/publica (y productos/servicios
+//    visibles). No hay nada que un visitante pueda escribir.
+//  · Escribir exige: haber entrado con Google + correo verificado + que
+//    el correo esté en admins/ (la lista se edita a mano en la consola).
+//  · Cada escritura se revisa campo por campo: solo campos permitidos,
+//    tipos, largos, precio entero en rango, filtros y categorías que
+//    existan, fotos solo de https://i.ibb.co/ (máx. 5).
+//  · actualizadoEn = hora del servidor y actualizadoPor = correo real.
+//  · Límite de velocidad: >= 2 s entre cambios de un mismo documento.
+//  · El historial (auditoria) solo se puede crear: nadie lo edita ni borra.
+//  · Todo lo que no aparece aquí está negado (regla final).
+//
+// Pruebas automáticas: _herramientas/pruebas-reglas/ (npm test).
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Quién es quién ----------
+
+    function correo() {
+      return request.auth.token.email.lower();
+    }
+
+    // Entró con Google y su correo está verificado.
+    function conGoogle() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    // Además, su correo está en la lista de admins/.
+    function esAdmin() {
+      return conGoogle()
+        && exists(/databases/$(database)/documents/admins/$(correo()));
+    }
+
+    // ---------- Ayudas de validación ----------
+
+    function texto(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function textoOpcional(d, campo, max) {
+      return !(campo in d) || texto(d[campo], 0, max);
+    }
+
+    function entero(v, min, max) {
+      return v is int && v >= min && v <= max;
+    }
+
+    // Lista de textos: máx. `max` elementos de máx. `largo` caracteres.
+    // (Las reglas no tienen bucles: se revisan las posiciones una por una.
+    //  Se escribe "a mano" porque cada llamada a función gasta del límite
+    //  de 1000 expresiones por evaluación.)
+    function listaTextos(l, max, largo) {
+      return l is list && l.size() <= max
+        && (l.size() < 1 || (l[0] is string && l[0].size() <= largo))
+        && (l.size() < 2 || (l[1] is string && l[1].size() <= largo))
+        && (l.size() < 3 || (l[2] is string && l[2].size() <= largo))
+        && (l.size() < 4 || (l[3] is string && l[3].size() <= largo))
+        && (l.size() < 5 || (l[4] is string && l[4].size() <= largo))
+        && (l.size() < 6 || (l[5] is string && l[5].size() <= largo))
+        && (l.size() < 7 || (l[6] is string && l[6].size() <= largo))
+        && (l.size() < 8 || (l[7] is string && l[7].size() <= largo));
+    }
+
+    // Una foto: solo enlaces de imgbb (la foto y su miniatura).
+    // Ancho, alto y color los limpia la web al mostrarlos.
+    function fotoValida(f) {
+      return f is map
+        && f.keys().hasOnly(['url', 'mini', 'ancho', 'alto', 'color'])
+        && f.url.matches('^https://i[.]ibb[.]co/[^\\s"<>]{1,250}$')
+        && f.get('mini', f.url).matches('^https://i[.]ibb[.]co/[^\\s"<>]{1,250}$');
+    }
+
+    function fotosValidas(l) {
+      return l is list && l.size() >= 1 && l.size() <= 5
+        && fotoValida(l[0])
+        && (l.size() < 2 || fotoValida(l[1]))
+        && (l.size() < 3 || fotoValida(l[2]))
+        && (l.size() < 4 || fotoValida(l[3]))
+        && (l.size() < 5 || fotoValida(l[4]));
+    }
+
+    // Los ajustes tal como quedarán después de esta escritura (sirve
+    // también cuando se importan ajustes y productos en el mismo lote).
+    function ajustesFinales() {
+      return getAfter(/databases/$(database)/documents/ajustes/publicos).data;
+    }
+
+    // Marcas de tiempo y autor: las pone el servidor, no el navegador.
+    function selloValido(d) {
+      return d.actualizadoEn == request.time
+        && d.actualizadoPor == correo();
+    }
+
+    function creadoValido(d) {
+      return resource == null
+        ? d.creadoEn == request.time
+        : (d.creadoEn == resource.data.creadoEn || d.creadoEn == request.time); // restaurar respaldo
+    }
+
+    // Límite de velocidad: >= 2 s desde el último cambio de este documento.
+    function noDemasiadoRapido() {
+      return resource == null
+        || !('actualizadoEn' in resource.data)
+        || request.time > resource.data.actualizadoEn + duration.value(2, 's');
+    }
+
+    function escrituraAdmin() {
+      return esAdmin() && noDemasiadoRapido();
+    }
+
+    // ---------- Productos ----------
+
+    function productoValido(d) {
+      return d.keys().hasOnly(['nombre', 'marca', 'precio', 'vinetas', 'descripcion', 'filtros',
+                               'variantesTitulo', 'variantes', 'contenido', 'imagenes', 'visible',
+                               'destacado', 'orden', 'enPapelera', 'creadoEn', 'actualizadoEn', 'actualizadoPor'])
+        && d.keys().hasAll(['nombre', 'precio', 'vinetas', 'filtros', 'imagenes', 'visible', 'destacado',
+                            'orden', 'enPapelera', 'creadoEn', 'actualizadoEn', 'actualizadoPor'])
+        && texto(d.nombre, 2, 80)
+        && textoOpcional(d, 'marca', 40)
+        && entero(d.precio, 1, 200000)
+        && listaTextos(d.vinetas, 6, 120)
+        && textoOpcional(d, 'descripcion', 600)
+        && d.filtros is list && d.filtros.size() >= 1 && d.filtros.size() <= 12
+        && d.filtros.hasOnly(ajustesFinales().filtroIds)
+        && textoOpcional(d, 'variantesTitulo', 30)
+        && (!('variantes' in d) || listaTextos(d.variantes, 8, 30))
+        && textoOpcional(d, 'contenido', 30)
+        && fotosValidas(d.imagenes)
+        && d.visible is bool && d.destacado is bool && d.enPapelera is bool
+        && entero(d.orden, 0, 1000000)
+        && selloValido(d) && creadoValido(d);
+    }
+
+    match /productos/{id} {
+      allow read: if esAdmin()
+        || (resource.data.visible == true && resource.data.enPapelera == false);
+      allow create, update: if escrituraAdmin()
+        && id.matches('^[a-z0-9-]{1,40}$')
+        && productoValido(request.resource.data);
+      allow delete: if esAdmin() && resource.data.enPapelera == true;
+    }
+
+    // ---------- Servicios ----------
+
+    function servicioValido(d) {
+      return d.keys().hasOnly(['nombre', 'categoria', 'precioTexto', 'precioOrden', 'descripcion', 'nota',
+                               'visible', 'destacado', 'orden', 'enPapelera', 'creadoEn', 'actualizadoEn', 'actualizadoPor'])
+        && d.keys().hasAll(['nombre', 'categoria', 'precioTexto', 'precioOrden', 'visible', 'destacado',
+                            'orden', 'enPapelera', 'creadoEn', 'actualizadoEn', 'actualizadoPor'])
+        && texto(d.nombre, 2, 80)
+        && d.categoria is string && d.categoria in ajustesFinales().categoriaIds
+        && texto(d.precioTexto, 1, 40)
+        && entero(d.precioOrden, 0, 200000)
+        && textoOpcional(d, 'descripcion', 200)
+        && textoOpcional(d, 'nota', 120)
+        && d.visible is bool && d.destacado is bool && d.enPapelera is bool
+        && entero(d.orden, 0, 1000000)
+        && selloValido(d) && creadoValido(d);
+    }
+
+    match /servicios/{id} {
+      allow read: if esAdmin()
+        || (resource.data.visible == true && resource.data.enPapelera == false);
+      allow create, update: if escrituraAdmin()
+        && id.matches('^[a-z0-9-]{1,40}$')
+        && servicioValido(request.resource.data);
+      allow delete: if esAdmin() && resource.data.enPapelera == true;
+    }
+
+    // ---------- Vitrina pública (lo único que lee la web) ----------
+
+    match /vitrina/{doc} {
+      allow read: if doc == 'publica';
+      allow write: if doc == 'publica'
+        && escrituraAdmin()
+        && request.resource.data.keys().hasOnly(['version', 'ajustes', 'productos', 'servicios', 'actualizadoEn', 'actualizadoPor'])
+        && request.resource.data.version == 1
+        && request.resource.data.ajustes is map
+        && request.resource.data.productos is list && request.resource.data.productos.size() <= 500
+        && request.resource.data.servicios is list && request.resource.data.servicios.size() <= 200
+        && selloValido(request.resource.data);
+    }
+
+    // ---------- Ajustes ----------
+
+    // filtroIds / categoriaIds son copias de los ids (las reglas de productos
+    // y servicios las usan). Aquí solo se revisa que tengan el mismo largo.
+    function ids(l, copia) {
+      return l is list && copia is list && l.size() <= 12 && copia.size() == l.size();
+    }
+
+    function ajustesValidos(d) {
+      return d.keys().hasOnly(['marca', 'eslogan', 'contacto', 'mensajes', 'pagos', 'filtros', 'categorias',
+                               'filtroIds', 'categoriaIds', 'actualizadoEn', 'actualizadoPor'])
+        && d.keys().hasAll(['marca', 'contacto', 'mensajes', 'pagos', 'filtros', 'categorias',
+                            'filtroIds', 'categoriaIds', 'actualizadoEn', 'actualizadoPor'])
+        && texto(d.marca, 2, 40)
+        && textoOpcional(d, 'eslogan', 300)
+        && d.contacto is map
+        && d.contacto.keys().hasOnly(['whatsapp', 'whatsappTexto', 'email', 'instagram'])
+        && d.contacto.whatsapp is string && d.contacto.whatsapp.matches('^[0-9]{8,15}$')
+        && textoOpcional(d.contacto, 'whatsappTexto', 30)
+        && textoOpcional(d.contacto, 'email', 80)
+        && (!('instagram' in d.contacto) || d.contacto.instagram.matches('^[A-Za-z0-9._]{0,30}$'))
+        && d.mensajes is map
+        && d.mensajes.keys().hasOnly(['general', 'producto', 'servicio', 'servicios', 'pagos'])
+        && textoOpcional(d.mensajes, 'general', 300)
+        && textoOpcional(d.mensajes, 'producto', 300)
+        && textoOpcional(d.mensajes, 'servicio', 300)
+        && textoOpcional(d.mensajes, 'servicios', 300)
+        && textoOpcional(d.mensajes, 'pagos', 300)
+        && d.pagos is map
+        && d.pagos.keys().hasOnly(['nota', 'cuentas'])
+        && textoOpcional(d.pagos, 'nota', 120)
+        && d.pagos.cuentas is list && d.pagos.cuentas.size() <= 8
+        && d.filtros.size() >= 1
+        && ids(d.filtros, d.filtroIds)
+        && ids(d.categorias, d.categoriaIds)
+        && selloValido(d);
+    }
+
+    match /ajustes/publicos {
+      allow read: if esAdmin();
+      allow write: if escrituraAdmin() && ajustesValidos(request.resource.data);
+    }
+
+    // La clave de imgbb: solo la leen y escriben los admins.
+    match /ajustes/privados {
+      allow read: if esAdmin();
+      allow write: if escrituraAdmin()
+        && request.resource.data.keys().hasOnly(['imgbbClave', 'actualizadoEn', 'actualizadoPor'])
+        && request.resource.data.imgbbClave is string
+        && request.resource.data.imgbbClave.matches('^[A-Fa-f0-9]{32}$')
+        && selloValido(request.resource.data);
+    }
+
+    // ---------- Fotos (enlaces de borrado de imgbb, nunca públicos) ----------
+
+    match /fotos/{id} {
+      allow read, delete: if esAdmin();
+      allow create: if esAdmin()
+        && request.resource.data.keys().hasOnly(['url', 'borrar', 'producto', 'creadoPor', 'creadoEn'])
+        && request.resource.data.url is string
+        && request.resource.data.url.matches('^https://i[.]ibb[.]co/[^\\s"<>]+$')
+        && request.resource.data.borrar is string
+        && (request.resource.data.borrar == '' || request.resource.data.borrar.matches('^https://ibb[.]co/[^\\s"<>]+$'))
+        && texto(request.resource.data.producto, 0, 40)
+        && request.resource.data.creadoPor == correo()
+        && request.resource.data.creadoEn == request.time;
+    }
+
+    // ---------- Lista de admins (se edita SOLO a mano en la consola) ----------
+
+    match /admins/{email} {
+      // Cada quien puede ver si su propio correo está en la lista.
+      allow get: if conGoogle() && email == correo();
+      // Y solo anotar su "último acceso"; nada más.
+      allow update: if esAdmin() && email == correo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimoAcceso'])
+        && request.resource.data.ultimoAcceso == request.time;
+    }
+
+    // ---------- Historial: solo crear, nunca editar ni borrar ----------
+
+    match /auditoria/{id} {
+      allow read: if esAdmin();
+      allow create: if esAdmin()
+        && request.resource.data.keys().hasOnly(['accion', 'coleccion', 'docId', 'resumen', 'cambios', 'por', 'en'])
+        && request.resource.data.accion in ['crear', 'editar', 'papelera', 'restaurar', 'eliminar', 'ordenar',
+                                            'deshacer', 'importar', 'reconstruir', 'acceso']
+        && texto(request.resource.data.coleccion, 1, 20)
+        && texto(request.resource.data.docId, 1, 120)
+        && texto(request.resource.data.resumen, 0, 120)
+        && request.resource.data.cambios is list && request.resource.data.cambios.size() <= 12
+        && request.resource.data.por == correo()
+        && request.resource.data.en == request.time;
+      allow update, delete: if false;
+    }
+
+    // ---------- Todo lo demás: negado ----------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

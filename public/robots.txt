@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /gestion-kb
+Disallow: /formas-de-pago
+
+Sitemap: https://skinlab-bykb.web.app/sitemap.xml
